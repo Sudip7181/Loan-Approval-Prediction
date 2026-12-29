@@ -7,6 +7,9 @@ would be approved. It uses scikit-learn's random forest, checked against a decis
 and random forest **written from scratch with NumPy**. Every prediction shows how each
 answer affected it.
 
+**[Try the live demo](https://loan-approval-prediction-5b7p.onrender.com)**. It runs on a free
+plan, so the first visit after a quiet spell takes about a minute to load.
+
 ![The analysis dashboard](docs/dashboard.png)
 
 ## What the data says
