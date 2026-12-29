@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Loan approval dashboard{% endblock %}
+{% block content %}
+<main class="container page dashboard">
+    <h1>What decides a loan?</h1>
+    <p class="lead-text">{{ metrics.rows }} past applications. Credit history dominates:
+       80% of applicants who meet the guidelines were approved, against 8% of those who do not.
+       Income on its own makes almost no difference.</p>
+
+    <div class="filters" role="group" aria-label="Filter applications">
+        <label>Credit history
+            <select data-filter="Credit_History">
+                <option value="">All</option>
+                <option value="1">Meets guidelines</option>
+                <option value="0">Does not meet guidelines</option>
+            </select></label>
+        <label>Property area
+            <select data-filter="Property_Area">
+                <option value="">All</option><option>Rural</option><option>Semiurban</option><option>Urban</option>
+            </select></label>
+        <label>Education
+            <select data-filter="Education">
+                <option value="">All</option><option>Graduate</option><option>Not Graduate</option>
+            </select></label>
+        <button type="button" id="reset">Reset</button>
+    </div>
+
+    <div id="tiles" class="tiles" aria-live="polite"></div>
+
+    <h2>Approval rate by group</h2>
+    <p class="note">The dashed line is the approval rate of the applications you have filtered to.
+       Groups with fewer than 20 applications are faded because their rates are unreliable.</p>
+    <div id="rates" class="cards"></div>
+
+    <h2>Loan amounts</h2>
+    <section class="card-box" id="amounts"></section>
+
+    <h2>How good is the model?</h2>
+    <p class="note">Average accuracy over 15 cross-validation folds of the {{ metrics.train_rows }} training
+       applications. The filters do not change this chart.</p>
+    <section class="card-box" id="models"></section>
+    <p class="note">The forest clearly beats approving everyone, but on accuracy it only matches the one-line rule
+       "approve if the credit history is good". Its advantage is ranking: AUC measures how often a
+       model scores an approved applicant above a rejected one, and there it does better than the rule.</p>
+
+    <h2>Missing answers</h2>
+    <section class="card-box" id="missing"></section>
+
+    <p class="note">More detail: the original SweetViz reports for the
+       <a href="{{ url_for('report') }}">whole data set</a> and the
+       <a href="{{ url_for('jointreport') }}">training data</a>.</p>
+</main>
+<div id="tooltip" role="status" hidden></div>
+{% endblock %}
+{% block scripts %}
+<script>
+    const DATA_URL = {{ url_for("applications") | tojson }};
+    const MODELS = {{ metrics.models | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
