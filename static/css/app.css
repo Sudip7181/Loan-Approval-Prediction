@@ -21,9 +21,8 @@ a { color: var(--accent); }
 
 .site-nav { background: var(--brand); padding: 14px 0; }
 .site-nav .container { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 24px; }
-.site-nav a, .site-nav button { background: none; border: 0; color: #fff; font-weight: 600; padding: 0; }
+.site-nav a { color: #fff; font-weight: 600; }
 .site-nav .brand { font-family: Montserrat, sans-serif; font-size: 1.2rem; margin-right: auto; }
-.site-nav form { margin: 0; }
 
 .site-footer { background: var(--brand); color: #fff; margin-top: 48px; padding: 28px 0 14px; }
 .site-footer a { color: #b6d5f8; text-decoration: underline; }

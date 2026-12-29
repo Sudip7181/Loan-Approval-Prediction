@@ -57,7 +57,6 @@
     {% endif %}
 
     <form method="post" action="{{ url_for('predict') }}#result" class="application">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         {% for name in categories %}
         {{ choice(name, categories[name]) }}
         {% endfor %}

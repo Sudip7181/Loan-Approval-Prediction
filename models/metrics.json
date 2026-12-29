@@ -1,4 +1,5 @@
 {
+  "app_model": "Random forest (scikit-learn)",
   "rows": 614,
   "train_rows": 491,
   "test_rows": 123,
@@ -60,20 +61,6 @@
       }
     },
     {
-      "name": "Same forest, no gender or marital status",
-      "cv": {
-        "accuracy": 0.7922,
-        "balanced_accuracy": 0.6884,
-        "roc_auc": 0.7557
-      },
-      "cv_accuracy_std": 0.0371,
-      "test": {
-        "accuracy": 0.8537,
-        "balanced_accuracy": 0.785,
-        "roc_auc": 0.7907
-      }
-    },
-    {
       "name": "Random forest (scikit-learn)",
       "cv": {
         "accuracy": 0.7902,
@@ -85,6 +72,20 @@
         "accuracy": 0.8618,
         "balanced_accuracy": 0.7836,
         "roc_auc": 0.7845
+      }
+    },
+    {
+      "name": "Same forest, no gender or marital status",
+      "cv": {
+        "accuracy": 0.7915,
+        "balanced_accuracy": 0.6868,
+        "roc_auc": 0.759
+      },
+      "cv_accuracy_std": 0.0346,
+      "test": {
+        "accuracy": 0.8618,
+        "balanced_accuracy": 0.7909,
+        "roc_auc": 0.7941
       }
     },
     {

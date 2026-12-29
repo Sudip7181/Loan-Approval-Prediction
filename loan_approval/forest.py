@@ -1,24 +1,22 @@
 """Decision tree and random forest classifiers written from scratch with NumPy.
 
-They began in ``Jupyter_Notebooks/Loan approval.ipynb``. The algorithm is the
-same (Gini impurity, midpoint thresholds, bootstrap samples), with these changes:
+The app itself uses scikit-learn's random forest. This version is the project's own
+implementation, and ``train.py`` compares the two. It fixes three faults in the first
+version, which was written in a notebook:
 
-* every split considers its own random subset of features (``max_features``),
-  which is what separates a random forest from plain bagging;
-* ``n_trees`` really sets the number of trees. The notebook passed
-  ``n_estimators=20``, which was stored but never used, so it trained 5 trees;
-* leaves keep the share of approved loans, so the forest returns a probability
-  and can explain which answers moved it;
-* a fitted forest is saved as JSON, so loading it cannot run code, unlike pickle.
+* the notebook saved the ``RandomForest`` class instead of the trained forest, so the
+  saved file could not predict anything;
+* ``n_estimators=20`` was stored but never used, so it trained 5 trees. ``n_trees``
+  now sets the number of trees;
+* every tree looked at all features. Each split now considers its own random subset
+  (``max_features``), which is what separates a random forest from plain bagging.
 
 Labels must be 0 or 1, and features must be numeric with no missing values.
 """
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
-from pathlib import Path
 
 import numpy as np
 
@@ -34,26 +32,6 @@ class Node:
     @property
     def is_leaf(self) -> bool:
         return self.feature is None
-
-    def to_dict(self) -> dict:
-        if self.is_leaf:
-            return {"p": self.probability}
-        return {
-            "p": self.probability,
-            "f": self.feature,
-            "t": self.threshold,
-            "l": self.left.to_dict(),
-            "r": self.right.to_dict(),
-        }
-
-    @classmethod
-    def from_dict(cls, data: dict) -> "Node":
-        if "f" not in data:
-            return cls(data["p"])
-        return cls(
-            data["p"], data["f"], data["t"],
-            cls.from_dict(data["l"]), cls.from_dict(data["r"]),
-        )
 
 
 class DecisionTree:
@@ -164,35 +142,3 @@ class RandomForest:
 
     def predict(self, X):
         return (self.predict_proba(X) >= 0.5).astype(int)
-
-    def explain(self, row) -> tuple[float, np.ndarray]:
-        """Split one prediction into a base rate plus one amount per feature.
-
-        Walking down a tree, each split moves the probability from the parent's
-        value to the child's. That move is credited to the feature that was
-        split on. ``base + contributions.sum()`` equals ``predict_proba``.
-        """
-        row = np.asarray(row, dtype=float)
-        base, contributions = 0.0, np.zeros(len(row))
-        for tree in self.trees:
-            path = tree._path(row)
-            base += path[0].probability
-            for parent, child in zip(path, path[1:]):
-                contributions[parent.feature] += child.probability - parent.probability
-        return base / len(self.trees), contributions / len(self.trees)
-
-    def save(self, path, **metadata) -> None:
-        data = {**metadata, "trees": [tree.root.to_dict() for tree in self.trees]}
-        Path(path).write_text(json.dumps(data, separators=(",", ":")) + "\n")
-
-    @classmethod
-    def load(cls, path) -> tuple["RandomForest", dict]:
-        """Return the forest and the metadata it was saved with."""
-        data = json.loads(Path(path).read_text())
-        forest = cls()
-        for root in data.pop("trees"):
-            tree = DecisionTree()
-            tree.root = Node.from_dict(root)
-            forest.trees.append(tree)
-        forest.n_trees = len(forest.trees)
-        return forest, data

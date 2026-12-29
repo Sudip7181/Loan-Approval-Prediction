@@ -1,9 +1,11 @@
 import json
+import pickle
 
 import numpy as np
 import pytest
 
 from loan_approval import train
+from loan_approval.explain import explain
 from loan_approval.features import FEATURES, fill_missing, fill_values
 from loan_approval.forest import DecisionTree, RandomForest
 
@@ -16,7 +18,7 @@ def data():
 
 @pytest.fixture(scope="module")
 def shipped():
-    return RandomForest.load(train.MODEL)[0]
+    return pickle.loads(train.MODEL.read_bytes())
 
 
 def test_tree_learns_a_rule_that_needs_two_splits():
@@ -51,20 +53,11 @@ def test_same_seed_gives_the_same_forest(data):
     assert (a.predict_proba(X) == b.predict_proba(X)).all()
 
 
-def test_saved_forest_predicts_the_same(data, tmp_path):
-    X, y = data
-    forest = RandomForest(5, max_depth=4, random_state=1).fit(X, y)
-    forest.save(tmp_path / "forest.json", features=FEATURES)
-    loaded, metadata = RandomForest.load(tmp_path / "forest.json")
-    assert (loaded.predict_proba(X) == forest.predict_proba(X)).all()
-    assert metadata["features"] == FEATURES
-
-
 def test_explanation_adds_up_to_the_prediction(data, shipped):
     X, _ = data
     for row in X[:50]:
-        base, contributions = shipped.explain(row)
-        assert base + contributions.sum() == pytest.approx(shipped.predict_proba([row])[0])
+        base, contributions = explain(shipped, row)
+        assert base + contributions.sum() == pytest.approx(shipped.predict_proba([row])[0, 1])
 
 
 @pytest.mark.parametrize("feature", FEATURES)
@@ -75,6 +68,13 @@ def test_every_answer_can_change_a_prediction(data, shipped, feature):
     low, high = X.copy(), X.copy()
     low[:, i], high[:, i] = X[:, i].min(), X[:, i].max()
     assert not np.allclose(shipped.predict_proba(low), shipped.predict_proba(high))
+
+
+def test_scratch_forest_agrees_with_scikit_learn(data, shipped):
+    X, y = data
+    rows, test = train.split(y)
+    scratch = train.make_model("Random forest (from scratch)").fit(X[rows], y[rows])
+    assert (scratch.predict(X[test]) == shipped.predict(X[test])).mean() >= 0.95
 
 
 def test_fill_values_use_mode_and_median():
@@ -92,12 +92,12 @@ def test_shipped_model_matches_the_training_code_and_its_published_score(shipped
     fills = fill_values(X[rows])
     X_test = fill_missing(X[test], fills)
 
-    retrained = train.make_model("Random forest (from scratch)")
+    retrained = train.make_model(train.APP_MODEL)
     retrained.fit(fill_missing(X[rows], fills), y[rows])
     assert np.allclose(retrained.predict_proba(X_test), shipped.predict_proba(X_test))
 
     models = {m["name"]: m for m in json.loads(train.METRICS.read_text())["models"]}
-    published = models["Random forest (from scratch)"]
+    published = models[train.APP_MODEL]
     assert (shipped.predict(X_test) == y[test]).mean() == pytest.approx(
         published["test"]["accuracy"], abs=1e-4)
     assert published["cv"]["accuracy"] > models["Always approve"]["cv"]["accuracy"] + 0.05

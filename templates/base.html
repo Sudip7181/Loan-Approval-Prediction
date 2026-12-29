@@ -17,14 +17,6 @@
             <a class="brand" href="{{ url_for('home') }}">Loan Approval</a>
             <a href="{{ url_for('dashboard') }}">Dashboard</a>
             <a href="{{ url_for('predict') }}">Predict</a>
-            {% if session.username %}
-            <form method="post" action="{{ url_for('logout') }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit">Sign out {{ session.username }}</button>
-            </form>
-            {% else %}
-            <a href="{{ url_for('login') }}">Sign in</a>
-            {% endif %}
         </div>
     </nav>
 
@@ -34,7 +26,7 @@
         <div class="container">
             <p><strong>Developed by TSS group</strong>, BSc CSIT, Ambition College, Mid-Baneshwor.</p>
             <p>A learning project trained on 614 past applications. It is not lending advice.
-               Based on <a href="https://github.com/ayoub-berdeddouch/LoanApplication_Prediction">LoanApplication_Prediction</a>
+               Frontend based on <a href="https://github.com/ayoub-berdeddouch/LoanApplication_Prediction">LoanApplication_Prediction</a>
                by Ayoub Berdeddouch.</p>
         </div>
     </footer>

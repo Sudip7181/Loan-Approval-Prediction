@@ -9,6 +9,7 @@ is only used for the final figures.
 from __future__ import annotations
 
 import json
+import pickle
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -25,8 +26,8 @@ from .features import FEATURES, encode_frame, fill_missing, fill_values
 from .forest import DecisionTree, RandomForest
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "Jupyter_Notebooks" / "train_data.csv"
-MODEL = ROOT / "models" / "forest.json"
+DATA = ROOT / "data" / "train_data.csv"
+MODEL = ROOT / "models" / "forest.pickle"
 METRICS = ROOT / "models" / "metrics.json"
 
 CREDIT = FEATURES.index("Credit_History")
@@ -54,12 +55,12 @@ class CreditHistoryOnly:
 
 
 class WithoutGenderOrMarriage:
-    """The same forest, blind to gender and marital status."""
+    """The scikit-learn forest, blind to gender and marital status."""
 
     keep = [i for i, name in enumerate(FEATURES) if name not in ("Gender", "Married")]
 
     def fit(self, X, y):
-        self.forest = RandomForest(N_TREES, **SETTINGS, random_state=SEED)
+        self.forest = RandomForestClassifier(N_TREES, **SETTINGS, random_state=SEED)
         self.forest.fit(X[:, self.keep], y)
         return self
 
@@ -75,18 +76,19 @@ def make_model(name):
             max_depth=3, min_samples_leaf=5, rng=SEED),
         "Random forest (from scratch)": lambda: RandomForest(
             N_TREES, **SETTINGS, random_state=SEED),
-        "Same forest, no gender or marital status": WithoutGenderOrMarriage,
         "Random forest (scikit-learn)": lambda: RandomForestClassifier(
             N_TREES, **SETTINGS, random_state=SEED),
+        "Same forest, no gender or marital status": WithoutGenderOrMarriage,
         "Logistic regression (scikit-learn)": lambda: make_pipeline(
             StandardScaler(), LogisticRegression()),
     }[name]()
 
 
+APP_MODEL = "Random forest (scikit-learn)"
 MODELS = [
     "Always approve", "Credit history only", "Decision tree (from scratch)",
-    "Random forest (from scratch)", "Same forest, no gender or marital status",
-    "Random forest (scikit-learn)", "Logistic regression (scikit-learn)",
+    "Random forest (from scratch)", "Random forest (scikit-learn)",
+    "Same forest, no gender or marital status", "Logistic regression (scikit-learn)",
 ]
 
 
@@ -135,15 +137,14 @@ def main():
     train, test = split(y)
 
     # The app ships the very forest that the test figures describe.
-    fills = fill_values(X[train])
-    forest = make_model("Random forest (from scratch)")
-    forest.fit(fill_missing(X[train], fills), y[train])
-    forest.save(MODEL, features=FEATURES, fills=fills.tolist())
+    forest = make_model(APP_MODEL)
+    forest.fit(fill_missing(X[train], fill_values(X[train])), y[train])
+    MODEL.write_bytes(pickle.dumps(forest))
 
     with ProcessPoolExecutor(max_workers=2) as pool:
         results = list(pool.map(evaluate, MODELS))
 
-    metrics = {"rows": len(y), "train_rows": len(train), "test_rows": len(test),
+    metrics = {"app_model": APP_MODEL, "rows": len(y), "train_rows": len(train), "test_rows": len(test),
                "models": results}
     METRICS.write_text(json.dumps(metrics, indent=2) + "\n")
 

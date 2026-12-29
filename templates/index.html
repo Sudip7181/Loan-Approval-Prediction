@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% set forest = metrics.models | selectattr("name", "equalto", "Random forest (from scratch)") | first %}
+{% set forest = metrics.models | selectattr("name", "equalto", metrics.app_model) | first %}
 {% set baseline = metrics.models | selectattr("name", "equalto", "Always approve") | first %}
 {% block content %}
 <header class="hero">
     <div class="container">
         <h1>Loan approval, analysed and predicted</h1>
         <p>Explore what decided {{ metrics.rows }} past applications, then get a prediction
-           from a random forest written from scratch.</p>
+           from a random forest.</p>
         <a class="button" href="{{ url_for('predict') }}">Predict an approval</a>
         <a class="button button-light" href="{{ url_for('dashboard') }}">Open the dashboard</a>
     </div>
@@ -21,9 +21,9 @@
         </section>
         <section class="col-md-4 feature">
             <i class="fas fa-tree" aria-hidden="true"></i>
-            <h2>Model from scratch</h2>
-            <p>The decision tree and random forest use only NumPy. In cross-validation the
-               forest is right {{ "%.1f"|format(100 * forest.cv.accuracy) }}% of the time.
+            <h2>Tested model</h2>
+            <p>Seven approaches were compared, including a forest written from scratch.
+               In cross-validation the app's forest is right {{ "%.1f"|format(100 * forest.cv.accuracy) }}% of the time.
                Approving everyone scores {{ "%.1f"|format(100 * baseline.cv.accuracy) }}%.</p>
         </section>
         <section class="col-md-4 feature">
