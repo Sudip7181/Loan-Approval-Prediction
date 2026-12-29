@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Loan Approval Prediction{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:500,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600&display=swap" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/bootstrap.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/fontawesome-all.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+    <link rel="icon" href="{{ url_for('static', filename='images/logo.svg') }}">
+</head>
+<body>
+    <nav class="site-nav" aria-label="Main">
+        <div class="container">
+            <a class="brand" href="{{ url_for('home') }}">Loan Approval</a>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('predict') }}">Predict</a>
+            {% if session.username %}
+            <form method="post" action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Sign out {{ session.username }}</button>
+            </form>
+            {% else %}
+            <a href="{{ url_for('login') }}">Sign in</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {% block content %}{% endblock %}
+
+    <footer class="site-footer">
+        <div class="container">
+            <p><strong>Developed by TSS group</strong>, BSc CSIT, Ambition College, Mid-Baneshwor.</p>
+            <p>A learning project trained on 614 past applications. It is not lending advice.
+               Based on <a href="https://github.com/ayoub-berdeddouch/LoanApplication_Prediction">LoanApplication_Prediction</a>
+               by Ayoub Berdeddouch.</p>
+        </div>
+    </footer>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

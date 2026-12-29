@@ -1,0 +1,105 @@
+{
+  "rows": 614,
+  "train_rows": 491,
+  "test_rows": 123,
+  "models": [
+    {
+      "name": "Always approve",
+      "cv": {
+        "accuracy": 0.6864,
+        "balanced_accuracy": 0.5,
+        "roc_auc": 0.5
+      },
+      "cv_accuracy_std": 0.004,
+      "test": {
+        "accuracy": 0.6911,
+        "balanced_accuracy": 0.5,
+        "roc_auc": 0.5
+      }
+    },
+    {
+      "name": "Credit history only",
+      "cv": {
+        "accuracy": 0.7983,
+        "balanced_accuracy": 0.6893,
+        "roc_auc": 0.6893
+      },
+      "cv_accuracy_std": 0.036,
+      "test": {
+        "accuracy": 0.8537,
+        "balanced_accuracy": 0.7704,
+        "roc_auc": 0.7704
+      }
+    },
+    {
+      "name": "Decision tree (from scratch)",
+      "cv": {
+        "accuracy": 0.7774,
+        "balanced_accuracy": 0.6694,
+        "roc_auc": 0.6961
+      },
+      "cv_accuracy_std": 0.0349,
+      "test": {
+        "accuracy": 0.8537,
+        "balanced_accuracy": 0.7704,
+        "roc_auc": 0.7732
+      }
+    },
+    {
+      "name": "Random forest (from scratch)",
+      "cv": {
+        "accuracy": 0.7943,
+        "balanced_accuracy": 0.6887,
+        "roc_auc": 0.7552
+      },
+      "cv_accuracy_std": 0.0357,
+      "test": {
+        "accuracy": 0.8618,
+        "balanced_accuracy": 0.7836,
+        "roc_auc": 0.8028
+      }
+    },
+    {
+      "name": "Same forest, no gender or marital status",
+      "cv": {
+        "accuracy": 0.7922,
+        "balanced_accuracy": 0.6884,
+        "roc_auc": 0.7557
+      },
+      "cv_accuracy_std": 0.0371,
+      "test": {
+        "accuracy": 0.8537,
+        "balanced_accuracy": 0.785,
+        "roc_auc": 0.7907
+      }
+    },
+    {
+      "name": "Random forest (scikit-learn)",
+      "cv": {
+        "accuracy": 0.7902,
+        "balanced_accuracy": 0.6852,
+        "roc_auc": 0.7484
+      },
+      "cv_accuracy_std": 0.0366,
+      "test": {
+        "accuracy": 0.8618,
+        "balanced_accuracy": 0.7836,
+        "roc_auc": 0.7845
+      }
+    },
+    {
+      "name": "Logistic regression (scikit-learn)",
+      "cv": {
+        "accuracy": 0.797,
+        "balanced_accuracy": 0.689,
+        "roc_auc": 0.707
+      },
+      "cv_accuracy_std": 0.0353,
+      "test": {
+        "accuracy": 0.8618,
+        "balanced_accuracy": 0.7836,
+        "roc_auc": 0.8019
+      }
+    }
+  ]
+}

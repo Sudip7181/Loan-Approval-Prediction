@@ -5,7 +5,7 @@
 }
 
 body {
-    background: url('Images/loan.png') no-repeat center center fixed;
+    background: url('images/loan.png') no-repeat center center fixed;
     background-size: cover;
     display: flex;
     justify-content: center;
@@ -136,4 +136,20 @@ footer a {
 .sign-in-container,
 .sign-up-container {
     display: block;
+}
+
+.container a {
+    color: #8ec5ff;
+}
+
+.error {
+    background-color: #ffe3e0;
+    border-radius: 8px;
+    color: #8a1c10;
+    padding: 10px;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #8ec5ff;
 }

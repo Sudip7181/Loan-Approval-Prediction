@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Predict a loan approval{% endblock %}
+
+{% macro choice(name, options) %}
+<div class="field">
+    <label for="{{ name }}">{{ labels[name] }}</label>
+    <select id="{{ name }}" name="{{ name }}" required>
+        <option value="" disabled {{ "selected" if not form.get(name) }}>Choose</option>
+        {% for value, text in options.items() %}
+        <option value="{{ value }}" {{ "selected" if form.get(name) == value }}>{{ value if name in categories else text }}</option>
+        {% endfor %}
+    </select>
+</div>
+{% endmacro %}
+
+{% macro number(name, hint) %}
+<div class="field">
+    <label for="{{ name }}">{{ labels[name] }} <span>{{ hint }}</span></label>
+    <input id="{{ name }}" name="{{ name }}" type="number" step="any" required
+           min="{{ limits[name][0] }}" max="{{ limits[name][1] }}" value="{{ form.get(name, '') }}">
+</div>
+{% endmacro %}
+
+{% block content %}
+<main class="container page">
+    <h1>Predict a loan approval</h1>
+    <p class="lead-text">All 11 answers are used by the model.</p>
+
+    {% if errors %}
+    <div class="notice notice-error" role="alert">
+        {% for error in errors %}<div>{{ error }}</div>{% endfor %}
+    </div>
+    {% endif %}
+
+    {% if result %}
+    <section class="result" id="result" aria-live="polite">
+        <h2>
+            {% if result.approved %}<i class="fas fa-check-circle good" aria-hidden="true"></i> Likely approved
+            {% else %}<i class="fas fa-times-circle bad" aria-hidden="true"></i> Likely rejected{% endif %}
+        </h2>
+        <p>The forest estimates a <strong>{{ result.percent }}%</strong> chance of approval.
+           It starts from the average of {{ result.base_percent }}%, and each answer moves it up or down.</p>
+        <table class="reasons">
+            <thead><tr><th scope="col">Answer</th><th scope="col">Effect</th><th scope="col">Points</th></tr></thead>
+            <tbody>
+            {% for reason in result.reasons %}
+                <tr>
+                    <th scope="row">{{ reason.label }}</th>
+                    <td class="effect"><span class="{{ 'up' if reason.points >= 0 else 'down' }}"
+                        style="width: {{ [reason.points | abs, 50] | min }}%"></span></td>
+                    <td>{{ "%+.1f"|format(reason.points) }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('predict') }}#result" class="application">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% for name in categories %}
+        {{ choice(name, categories[name]) }}
+        {% endfor %}
+        {{ choice("Credit_History", {"1": "Meets guidelines", "0": "Does not meet guidelines"}) }}
+        {{ number("ApplicantIncome", "per month") }}
+        {{ number("CoapplicantIncome", "per month, 0 if none") }}
+        {{ number("LoanAmount", "in thousands") }}
+        {{ number("Loan_Amount_Term", "in months") }}
+        <button class="button" type="submit">Predict</button>
+    </form>
+</main>
+{% endblock %}

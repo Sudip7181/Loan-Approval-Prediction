@@ -2,52 +2,35 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register</title>
-    <link rel="stylesheet" href="../static/login.css">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ "Create account" if mode == "signup" else "Sign in" }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='images/logo.svg') }}">
 </head>
 <body>
-<div class="container" id="container">
-    <div class="form-container sign-in-container">
-        <form method="POST" action="/login">
-            <h1>Sign In</h1>
-            <div class="input_horizontal">
-                <input type="text" placeholder="Enter your username" name="username"/>
-                <i class='bx bxs-user'></i> 
-            </div>
-            <div class="input_horizontal">
-                <input type="password" placeholder="Enter your password" name="password"/>
-                <i class='bx bxs-lock-alt'></i> 
-            </div>
-            <span id="error-msg" style="color: red;"></span>
-            <span id="user-exists-msg" style="color: red;"></span>
-            <button value="Sign In" name="signin" type="submit" class="signIn">Sign In</button>
-        </form>
-    </div>
-    <div class="form-container sign-up-container" style="display: none;">
-        <form method="post" action="/signup">
-            <h1>Create Account</h1>
-            <input type="text" placeholder="Enter your username" name="username"/>
-            <input type="email" placeholder="Enter your email" name="email"/>
-            <input type="password" placeholder="Enter your password" name="password"/>
-            <button value="Sign Up" name="signup" type="submit" class="signUp">Sign Up</button>
-        </form>
-    </div>
-    <div class="signup-link">
-        <p>Don't have an account? <a href="#" id="showSignUp">Sign Up</a></p>
-    </div>
+<div class="container">
+    <form class="form-container" method="post" action="{{ url_for(mode) }}">
+        <h1>{{ "Create account" if mode == "signup" else "Sign in" }}</h1>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% for message in get_flashed_messages() %}<p class="error" role="alert">{{ message }}</p>{% endfor %}
+        {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+        <input type="text" name="username" placeholder="Username" aria-label="Username"
+               value="{{ username or '' }}" maxlength="80" autocomplete="username" required>
+        {% if mode == "signup" %}
+        <input type="email" name="email" placeholder="Email" aria-label="Email"
+               value="{{ email or '' }}" autocomplete="email" required>
+        <input type="password" name="password" placeholder="Password (8 or more characters)"
+               aria-label="Password" minlength="8" autocomplete="new-password" required>
+        <button type="submit">Create account</button>
+        <p>Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+        {% else %}
+        <input type="password" name="password" placeholder="Password" aria-label="Password"
+               autocomplete="current-password" required>
+        <button type="submit">Sign in</button>
+        <p>No account yet? <a href="{{ url_for('signup') }}">Create one</a></p>
+        {% endif %}
+        <p><a href="{{ url_for('home') }}">Back to home</a></p>
+    </form>
 </div>
-<script>
-    const showSignUpButton = document.getElementById('showSignUp');
-    const signInContainer = document.querySelector('.sign-in-container');
-    const signUpContainer = document.querySelector('.sign-up-container');
-
-    showSignUpButton.addEventListener('click', () => {
-        signInContainer.style.display = 'none';
-        signUpContainer.style.display = 'block';
-    });
-</script>
 </body>
 </html>
