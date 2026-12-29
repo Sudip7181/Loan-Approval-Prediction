@@ -7,13 +7,14 @@ from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
 
-from loan_approval.explain import explain
+from loan_approval.explain import describe_forest, explain
 from loan_approval.features import CATEGORIES, FEATURES, LABELS, encode_application
 
 ROOT = Path(__file__).resolve().parent
 # A scikit-learn random forest, written by loan_approval/train.py.
 FOREST = pickle.loads((ROOT / "models" / "forest.pickle").read_bytes())
 METRICS = json.loads((ROOT / "models" / "metrics.json").read_text())
+FOREST_DATA = describe_forest(FOREST)
 
 # Units follow the training data: monthly incomes, loan amount in thousands,
 # term in months. Limits sit just outside the range the model was trained on.
@@ -111,6 +112,17 @@ def predict():
 @app.get("/dashboard")
 def dashboard():
     return render_template("dashboard.html", metrics=METRICS)
+
+
+@app.get("/how-it-works")
+def how_it_works():
+    return render_template("how_it_works.html", metrics=METRICS, categories=CATEGORIES,
+                           labels=LABELS, limits=NUMBER_LIMITS)
+
+
+@app.get("/api/forest")
+def forest():
+    return jsonify(FOREST_DATA)
 
 
 @app.get("/api/applications")

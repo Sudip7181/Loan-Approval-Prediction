@@ -64,6 +64,11 @@ Flask app: predictions and dashboard
 | `data/` | The loan applications |
 | `tests/` | Tests for the model and the app |
 
+The **How it works** page draws the trained forest: one tree with the applicant's path, the
+answers of all 100 trees, and how their average settles.
+
+![The How it works page](docs/how-it-works.png)
+
 ![A prediction with its explanation](docs/prediction.png)
 
 ## Run it

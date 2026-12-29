@@ -23,7 +23,6 @@ const MISSING_NAMES = {
 const SMALL_GROUP = 20;
 
 const approved = (row) => row.Loan_Status === "Y";
-const percent = (x, digits = 0) => `${(100 * x).toFixed(digits)}%`;
 const plural = (n) => `${n.toLocaleString("en")} application${n === 1 ? "" : "s"}`;
 
 function median(values) {
@@ -31,71 +30,6 @@ function median(values) {
   if (!v.length) return null;
   const mid = v.length >> 1;
   return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
-}
-
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-/* Tooltip, shown on hover and on keyboard focus. */
-const tooltip = document.getElementById("tooltip");
-function describe(node, text) {
-  node.tabIndex = 0;
-  node.setAttribute("aria-label", text);
-  const show = () => {
-    tooltip.textContent = text;
-    tooltip.hidden = false;
-    const box = node.getBoundingClientRect();
-    const left = box.left + box.width / 2 - tooltip.offsetWidth / 2;
-    tooltip.style.left = `${Math.max(8, Math.min(left, innerWidth - tooltip.offsetWidth - 8))}px`;
-    tooltip.style.top = `${Math.max(8, box.top - tooltip.offsetHeight - 6)}px`;
-  };
-  const hide = () => { tooltip.hidden = true; };
-  node.addEventListener("mouseenter", show);
-  node.addEventListener("focus", show);
-  node.addEventListener("mouseleave", hide);
-  node.addEventListener("blur", hide);
-}
-
-function tableView(headers, rows) {
-  const details = el("details");
-  details.append(el("summary", "", "Show as table"));
-  const table = el("table", "data-table");
-  const head = el("tr");
-  headers.forEach((h) => head.append(el("th", "", h)));
-  table.append(head);
-  rows.forEach((cells) => {
-    const tr = el("tr");
-    cells.forEach((c) => tr.append(el("td", "", c)));
-    table.append(tr);
-  });
-  details.append(table);
-  return details;
-}
-
-/* Horizontal bars. Each row: {name, value 0..1, label, detail, faded}. */
-function bars(rows, reference) {
-  const chart = el("div", "bars");
-  rows.forEach((row) => {
-    const line = el("div", `bar-row${row.faded ? " faded" : ""}`);
-    describe(line, row.detail);
-    line.append(el("span", "bar-name", row.name));
-    const track = el("span", "bar-track");
-    const fill = el("span", "bar");
-    fill.style.width = percent(row.value, 2);
-    track.append(fill);
-    if (reference !== undefined) {
-      const mark = el("span", "reference");
-      mark.style.left = percent(reference, 2);
-      track.append(mark);
-    }
-    line.append(track, el("span", "bar-value", row.label));
-    chart.append(line);
-  });
-  return chart;
 }
 
 function groupRows(rows, group) {

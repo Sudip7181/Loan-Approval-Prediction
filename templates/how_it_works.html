@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}How the random forest works{% endblock %}
+
+{% macro choice(name, options, selected) %}
+<div class="field">
+    <label for="{{ name }}">{{ labels[name] }}</label>
+    <select id="{{ name }}" data-answer="{{ name }}">
+        {% for text, value in options.items() %}
+        <option value="{{ value }}" {{ "selected" if text == selected }}>{{ text }}</option>
+        {% endfor %}
+    </select>
+</div>
+{% endmacro %}
+
+{% macro number(name, hint, value) %}
+<div class="field">
+    <label for="{{ name }}">{{ labels[name] }} <span>{{ hint }}</span></label>
+    <input id="{{ name }}" data-answer="{{ name }}" type="number" step="any" required
+           min="{{ limits[name][0] }}" max="{{ limits[name][1] }}" value="{{ value }}">
+</div>
+{% endmacro %}
+
+{% block content %}
+<main class="container page dashboard">
+    <h1>How the random forest works</h1>
+    <p class="lead-text">The model is 100 decision trees. Each one learned from a different random
+       sample of the {{ metrics.train_rows }} training applications. An application goes through every
+       tree, and the average of their answers is the prediction. These graphs show the app's real model.</p>
+
+    <h2>1. Choose an applicant</h2>
+    <p class="note">Change an answer and every graph below follows it.</p>
+    <div class="application" id="applicant">
+        {{ choice("Credit_History", {"Meets guidelines": 1, "Does not meet guidelines": 0}, "Meets guidelines") }}
+        {{ choice("Property_Area", categories.Property_Area, "Semiurban") }}
+        {{ number("LoanAmount", "in thousands", 130) }}
+    </div>
+    <details class="more-answers">
+        <summary>Change the other 8 answers</summary>
+        <div class="application">
+            {{ number("ApplicantIncome", "per month", 4200) }}
+            {{ number("CoapplicantIncome", "per month", 1500) }}
+            {{ number("Loan_Amount_Term", "in months", 360) }}
+            {{ choice("Gender", categories.Gender, "Female") }}
+            {{ choice("Married", categories.Married, "Yes") }}
+            {{ choice("Dependents", categories.Dependents, "0") }}
+            {{ choice("Education", categories.Education, "Graduate") }}
+            {{ choice("Self_Employed", categories.Self_Employed, "No") }}
+        </div>
+    </details>
+
+    <h2>2. One tree asks questions</h2>
+    <p class="note">Each box asks about one answer and sends the application left or right. The dark line is
+       this applicant's path. The bar shows the share of training applications in that box that were approved.</p>
+    <section class="card-box">
+        <div class="tree-controls">
+            <label for="tree-number">Tree</label>
+            <button type="button" id="previous" aria-label="Previous tree">&lsaquo;</button>
+            <select id="tree-number"></select>
+            <button type="button" id="next" aria-label="Next tree">&rsaquo;</button>
+        </div>
+        <div id="tree" class="tree-scroll" tabindex="0" role="region" aria-label="Decision tree"></div>
+        <h3>This applicant's full path</h3>
+        <ol id="path"></ol>
+    </section>
+
+    <h2>3. All 100 trees answer</h2>
+    <p class="note">Each square is one tree. Select a square to see that tree above.</p>
+    <section class="card-box">
+        <h3 id="votes-title" aria-live="polite"></h3>
+        <div class="legend">
+            <span><i class="swatch yes"></i>Leans to approve</span>
+            <span><i class="swatch no"></i>Leans to reject</span>
+        </div>
+        <div id="votes" class="votes"></div>
+    </section>
+
+    <h2>4. The average settles</h2>
+    <p class="note">A single tree can be far off. As more trees are added, the average stops jumping around.
+       At 50% or more the app says "likely approved".</p>
+    <section class="card-box" id="average"></section>
+
+    <h2>5. Which answers matter most</h2>
+    <p class="note">How much each answer helped the 100 trees separate approved from rejected applications
+       during training, whoever the applicant is. The shares add up to 100%. This measure flatters numbers such
+       as income, because they can be split in many places. On the
+       <a href="{{ url_for('dashboard') }}">dashboard</a>, income on its own makes almost no difference.</p>
+    <section class="card-box" id="importance"></section>
+</main>
+<div id="tooltip" role="status" hidden></div>
+{% endblock %}
+{% block scripts %}
+<script>
+    const FOREST_URL = {{ url_for("forest") | tojson }};
+    const LABELS = {{ labels | tojson }};
+    const CATEGORIES = {{ categories | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/how_it_works.js') }}"></script>
+{% endblock %}

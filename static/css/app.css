@@ -102,10 +102,39 @@ a { color: var(--accent); }
 .column-value + .part { border-radius: 4px 4px 0 0; }
 .column-value, .column-name { color: var(--ink-soft); font-size: .85rem; }
 
+/* How it works */
+.more-answers { margin-top: 18px; }
+.more-answers summary { color: var(--accent); cursor: pointer; margin-bottom: 12px; }
+.tree-controls { align-items: center; display: flex; gap: 8px; margin-bottom: 16px; }
+.tree-controls label { font-weight: 600; margin: 0; }
+.tree-controls button, .tree-controls select { background: #fff; border: 1px solid #8a8a8a; border-radius: 6px;
+    height: 44px; min-width: 44px; padding: 0 10px; }
+.tree-scroll { margin-bottom: 20px; overflow-x: auto; }
+.tree-scroll svg { display: block; height: auto; min-width: 1000px; width: 100%; }
+.tree-box rect:first-child { fill: #fff; stroke: var(--axis); }
+.tree-box text, .more, .line-chart text { fill: var(--ink-soft); font-size: 12px; }
+.tree-box .question { fill: var(--ink); font-weight: 600; }
+.tree-box.on-path rect:first-child { stroke: var(--ink); stroke-width: 2.5; }
+.tree-box .share-track { fill: var(--line); }
+.tree-box .share-bar { fill: var(--approved); }
+.more { text-anchor: middle; }
+.branch { fill: none; stroke: var(--axis); stroke-width: 1.5; }
+.branch.on-path { stroke: var(--ink); stroke-width: 3; }
+.votes { display: grid; gap: 4px; grid-template-columns: repeat(20, 1fr); max-width: 760px; }
+.votes button { aspect-ratio: 1; border: 0; border-radius: 4px; padding: 0; }
+.votes button[aria-pressed="true"] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); z-index: 1; }
+.line-chart { display: block; width: 100%; }
+.line-chart .grid { stroke: var(--line); }
+.line-chart .cutoff { stroke: var(--ink-soft); stroke-dasharray: 6 4; stroke-width: 1.5; }
+.line-chart .average { fill: none; stroke: var(--approved); stroke-linejoin: round; stroke-width: 2; }
+.line-chart .average-dot { fill: var(--approved); stroke: #fff; stroke-width: 2; }
+.line-chart .end-label { fill: var(--ink); font-size: 14px; font-weight: 600; }
+
 #tooltip { background: var(--ink); border-radius: 6px; color: #fff; font-size: .85rem; max-width: 320px;
            padding: 8px 12px; pointer-events: none; position: fixed; z-index: 10; }
 
 @media (max-width: 600px) {
     .bar-row, #models .bar-row { gap: 8px; grid-template-columns: 110px 1fr 48px; }
     .column-name { font-size: .65rem; }
+    .votes { grid-template-columns: repeat(10, 1fr); }
 }
