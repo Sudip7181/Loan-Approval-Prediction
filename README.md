@@ -106,6 +106,10 @@ visitors and takes about a minute to wake.
 
 Built by TSS group, BSc CSIT, Ambition College.
 
+[Sudip Basnet](https://github.com/Sudip7181) did the original data analysis, wrote the first
+version of the from-scratch decision tree and random forest, and built the website on top of
+the project credited below.
+
 The frontend started from
 [LoanApplication_Prediction](https://github.com/ayoub-berdeddouch/LoanApplication_Prediction)
 by Ayoub Berdeddouch, as did the first version of `app.py`. The SweetViz report pages and
